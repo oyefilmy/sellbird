@@ -172,6 +172,16 @@ SIGNAL_CATALOG: list[dict] = [
         "confidence_floor": 0.0,
     },
     {
+        "code": "SOCIAL_VIDEO",
+        "label": "Active on video platforms",
+        "description": "Their site links to their own Instagram, YouTube or TikTok. They publish social video, so they need a steady supply of it.",
+        "category": "profile",
+        "value_type": "num",
+        "collector": "profile",
+        "cost_note": "free (homepage HTML)",
+        "confidence_floor": 0.0,
+    },
+    {
         "code": "TECH_STACK",
         "label": "Website platform / tools",
         "description": "What the site is built on and which tools it runs (WordPress, Shopify, HubSpot, chat widgets, booking tools).",

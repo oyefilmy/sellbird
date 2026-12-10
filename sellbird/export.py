@@ -11,6 +11,7 @@ import io
 import logging
 
 from sellbird.gate import do_not_contact_match
+from sellbird.link_tracking import ref_for
 from sellbird.state import StateManager
 
 logger = logging.getLogger("sellbird.export")
@@ -21,6 +22,7 @@ CSV_COLUMNS = [
     "email", "first_name", "last_name", "company_name", "title",
     "website", "linkedin_url", "industry", "personalization",
     "email_status", "score", "seniority", "source", "status", "created_at",
+    "ref",
 ]
 
 DEFAULT_EMAIL_STATUSES = ["verified", "risky"]
@@ -98,6 +100,8 @@ async def collect_prospects(
             "source": r.get("source", ""),
             "status": r.get("status", ""),
             "created_at": r.get("created_at", ""),
+            # What tagged links to your site carry (channels.email.track_links).
+            "ref": ref_for(r.get("id", "")),
         })
     return out
 

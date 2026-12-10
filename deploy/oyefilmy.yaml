@@ -68,13 +68,25 @@ icp:
     - "Brand Manager"
     - "Head of Content"
     - "Producer"
+  # Four markets. Each email goes out in the recipient's own office hours
+  # (send_window below), and skills/oyefilmy_email_rules.md adapts the pitch
+  # to the market (no rupees outside India).
   geography:
     - "Mumbai, India"
     - "Bengaluru, India"
     - "Delhi, India"
     - "Gurugram, India"
-    - "Pune, India"
-    - "Hyderabad, India"
+    - "Dubai, United Arab Emirates"
+    - "Abu Dhabi, United Arab Emirates"
+    - "Singapore"
+    - "New York, United States"
+    - "Los Angeles, United States"
+    - "Austin, United States"
+  # Searches that find real companies, not directories, for each industry.
+  keyword_variants:
+    "D2C brand": ["skincare brand", "fashion label", "food and beverage brand"]
+    "Digital marketing agency": ["performance marketing agency", "influencer marketing agency"]
+    "Video production company": ["corporate video production", "commercial production house"]
   # Hiring one of these roles means they need more video and creative output.
   hiring_signals:
     - "Video Editor"
@@ -88,9 +100,15 @@ channels:
   email:
     enabled: true
     provider: "smtp"           # gmail (recommended) | microsoft | smtp | instantly
-    max_daily_sends: 30
+    max_daily_sends: 15        # a new Gmail address: keep it low
     require_approval: false     # autopilot on; native: review in Outbox; Instantly: sending held
     link_domains: ["oyefilmy.com"]
+    # Every oyefilmy.com link gets ?ref=sb-<prospect id>, so a signup can be
+    # traced to the email (the ref column in `sellbird export`).
+    track_links: ["oyefilmy.com"]
+    track_param: "ref"
+    # Only write to leads the Scout scored 50+ (video signals add points).
+    min_write_score: 50
     # link_domains: ["mainsite.com"]   # your own sites besides the sending
     #                                  # domain and booking link; on autopilot,
     #                                  # an email linking elsewhere waits for you
@@ -111,8 +129,8 @@ channels:
     warmup:
       start_date: "__WARMUP_START__"  # YYYY-MM-DD; blank = no ramp
       min_days: 14
-      start_sends: 5
-      daily_increase: 3
+      start_sends: 3
+      daily_increase: 1
       dkim_selector: ""         # only if your provider uses an unusual one
     # Send cold email only in office hours in each recipient's own time zone,
     # worked out from the company's location or the country Precleared finds.
@@ -234,3 +252,8 @@ compliance:
 #     company: "{company}"
 #     website: "{website}"
 #     email: "{email}"
+
+# Oyefilmy's pitch per audience (agencies, studios, brands) and per market.
+writer:
+  email_rules: "skills/oyefilmy_email_rules.md"
+  sequence_length: 3

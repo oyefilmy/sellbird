@@ -45,17 +45,19 @@ fi
 if [ "$redo" = y ]; then
   echo "== 3/6 Your details (typed here, stored only on this server) =="
   NAME=$(ask "Your first name, used to sign emails")
-  EMAIL=$(ask "The address Sellbird sends from (on your sending domain)")
+  EMAIL=$(ask "The Gmail (or Workspace) address Sellbird sends from")
   SMTP_HOST=$(ask "SMTP server" smtp.gmail.com)
   IMAP_HOST=$(ask "IMAP server" imap.gmail.com)
-  SMTP_PASSWORD=$(ask_secret "App password for $EMAIL")
+  SMTP_PASSWORD=$(ask_secret "Google app password for $EMAIL (16 letters)")
   REOON=$(ask_secret "Reoon API key (email checker; without it nothing is sent)")
+  TINYFISH=$(ask_secret "TinyFish API key for finding companies (free; Enter to skip)")
+  SERPER=$(ask_secret "Serper API key, 2,500 free searches (Enter to skip)")
   BOOKING=$(ask "Booking link (Cal.com/Calendly), or press Enter to skip" "")
   POSTAL=$(ask "Business postal address for X DOT AI")
   WARMUP=$(ask "Date warmup started on this mailbox (YYYY-MM-DD)" "$(date +%F)")
 
   NAME="$NAME" EMAIL="$EMAIL" BOOKING="$BOOKING" POSTAL="$POSTAL" WARMUP="$WARMUP" \
-  SMTP_HOST="$SMTP_HOST" IMAP_HOST="$IMAP_HOST" SMTP_PASSWORD="$SMTP_PASSWORD" REOON="$REOON" \
+  SMTP_HOST="$SMTP_HOST" IMAP_HOST="$IMAP_HOST" SMTP_PASSWORD="$SMTP_PASSWORD" REOON="$REOON" TINYFISH="$TINYFISH" SERPER="$SERPER" \
   DIR="$DIR" python3 - <<'PY'
 import json, os, re
 d = os.environ["DIR"]
@@ -73,6 +75,9 @@ vals = {"SMTP_HOST": os.environ["SMTP_HOST"], "SMTP_PORT": "587",
         "IMAP_HOST": os.environ["IMAP_HOST"], "IMAP_PORT": "993",
         "IMAP_USERNAME": os.environ["EMAIL"], "IMAP_PASSWORD": os.environ["SMTP_PASSWORD"],
         "REOON_API_KEY": os.environ["REOON"]}
+for k, env in (("TINYFISH_API_KEY", "TINYFISH"), ("SERPER_API_KEY", "SERPER")):
+    if os.environ.get(env):
+        vals[k] = os.environ[env]
 for k, v in vals.items():
     line = f"{k}={v}"
     if re.search(rf"^{k}=.*$", src, flags=re.M):
@@ -109,7 +114,7 @@ sleep 5
 as_app "$DC ps"
 echo
 echo "Done. Sellbird now finds leads and sends email by itself, every 15 minutes."
-echo "Cold email starts 14 days after your warmup date, then ramps up to 30 a day."
+echo "Cold email starts 14 days after your warmup date, then ramps from 3 to 15 a day."
 echo "Logs:      sudo -iu $APP_USER bash -c '$DC logs -f heartbeat'"
 echo "Dashboard: from your laptop run  ssh -L 5555:127.0.0.1:5555 root@<server-ip>"
 echo "           then open the unlock link from: sudo -iu $APP_USER bash -c '$DC logs sellbird | grep -i 127.0.0.1'"

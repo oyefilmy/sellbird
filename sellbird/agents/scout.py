@@ -1246,16 +1246,27 @@ class Scout:
         if not contacts:
             return contacts
 
+        # What each company's own site shows: ads running, video channels,
+        # open roles that match icp.hiring_signals. Read once per company.
+        signals_by_company: dict[str, list[str]] = {}
+        for c in contacts:
+            if c.company_id and c.company_id not in signals_by_company:
+                signals_by_company[c.company_id] = await self._buying_signals(c.company_id)
+
         # Seed every contact with a heuristic baseline first.
         for c in contacts:
-            c.score = self._heuristic_score(c)
+            c.score = self._heuristic_score(c) + min(
+                20, 10 * len(signals_by_company.get(c.company_id, [])))
+            c.score = min(100, c.score)
 
         contact_summaries = []
         for i, c in enumerate(contacts):
+            found = signals_by_company.get(c.company_id, [])
             contact_summaries.append(
                 f"{i+1}. {c.full_name()} — {c.title} at {c.company} "
                 f"({c.industry}). Email: {c.email or 'none'}. "
-                f"Seniority: {c.seniority or 'unknown'}."
+                f"Seniority: {c.seniority or 'unknown'}. "
+                f"Buying signals: {'; '.join(found) if found else 'none found'}."
             )
 
         prompt = f"""You are analyzing a batch of sales prospects that have already been found and verified.
@@ -1279,6 +1290,11 @@ Score criteria:
 - 60-79: Good match, close to ICP
 - 40-59: Partial match, might be worth a shot
 - 1-39: Poor match, probably skip
+
+Buying signals come from the company's own website. Each one (running ads,
+active on video platforms, hiring a matching role) means they are spending on
+growth or content right now: add 10 to 15 points for each, and mention the
+strongest one in the personalization note. "none found" is neutral, not a minus.
 
 Respond ONLY with the JSON array."""
 
@@ -1314,6 +1330,34 @@ Respond ONLY with the JSON array."""
         contacts = [c for c in contacts if c.score >= 30]
         contacts.sort(key=lambda c: c.score, reverse=True)
         return contacts
+
+    async def _buying_signals(self, company_id: str) -> list[str]:
+        """Plain-language buying signals Sellbird observed for one company:
+        ads running, the company's own video channels, and open roles that
+        match icp.hiring_signals. Never raises: no signals is a valid answer."""
+        from sellbird.fit import _hiring_terms, _role_matches, current_roles
+        try:
+            obs = await self.state.get_observations(company_id=company_id, limit=200)
+        except Exception as e:
+            logger.debug(f"Scout: could not read signals for {company_id}: {e}")
+            return []
+        latest: dict[str, dict] = {}
+        for o in obs:  # newest first
+            latest.setdefault(o.get("signal_code") or "", o)
+        found = []
+        ads = [name for code, name in (("RUNNING_META_ADS", "Meta"), ("RUNNING_GOOGLE_ADS", "Google"))
+               if (latest.get(code) or {}).get("value_num")]
+        if ads:
+            found.append(f"running {' and '.join(ads)} ads")
+        video = latest.get("SOCIAL_VIDEO") or {}
+        if video.get("value_num"):
+            found.append(f"posts video on {video.get('value_text') or 'social platforms'}")
+        terms = _hiring_terms(self.config.icp)
+        role = next((t for o in current_roles(obs)
+                     if (t := _role_matches(o.get("value_text"), terms))), "")
+        if role:
+            found.append(f"hiring a {role}")
+        return found
 
     def _heuristic_score(self, contact: Prospect) -> int:
         """Deterministic ICP fit score used as a fallback / baseline."""

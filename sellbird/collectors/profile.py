@@ -102,6 +102,21 @@ GOOGLE_ADS = (r"googleadservices\.com", r"gtag/js\?id=AW-", r"google_conversion"
               r"googletagmanager\.com/gtag/js\?id=AW-")
 META_PIXEL = (r"connect\.facebook\.net/[^\"']*fbevents\.js", r"fbq\s*\(\s*['\"]init")
 
+# The company's own video channels, linked from its site (share and embed
+# links don't count: those are someone else's post).
+SOCIAL_VIDEO_LINKS = {
+    "Instagram": r"instagram\.com/(?!p/|reel/|explore/|share|sharer|accounts/)[A-Za-z0-9_.]{2,30}/?[\"'?#]",
+    "YouTube": r"youtube\.com/(?:@[\w.-]+|c/[\w.-]+|channel/[\w-]+|user/[\w.-]+)",
+    "TikTok": r"tiktok\.com/@[\w.-]+",
+}
+
+
+def social_video_platforms(html: str) -> list[str]:
+    """Video platforms the page links to as the company's own channel."""
+    return [name for name, pat in SOCIAL_VIDEO_LINKS.items()
+            if re.search(pat, html or "", re.I)]
+
+
 BOOKING_HINTS = (r"calendly\.com", r"acuityscheduling", r"schedulicity",
                  r"squareup\.com/appointments", r"setmore", r"book(ing)?[-_]?now",
                  r"schedule[-_]?(an?[-_])?(appointment|estimate|consultation)",
@@ -1161,6 +1176,8 @@ class ProfileCollector:
         # Ads (they are spending TODAY — the strongest budget signal here)
         add("RUNNING_GOOGLE_ADS", num=1 if self._any(home, GOOGLE_ADS) else 0)
         add("RUNNING_META_ADS", num=1 if self._any(home, META_PIXEL) else 0)
+        platforms = social_video_platforms(home)
+        add("SOCIAL_VIDEO", num=len(platforms), text=", ".join(platforms))
 
         # Platform + tooling
         tech = self.detect_tech(home)

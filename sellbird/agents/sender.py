@@ -32,6 +32,7 @@ from sellbird.integrations.precleared import (
     UNKNOWN_ATTEMPTS, UNKNOWN_RETRY_AFTER, PreclearedClient, clear_hold, record_hold,
 )
 from sellbird.integrations.signature import signature_problem
+from sellbird.link_tracking import tag_links
 from sellbird.email_style import style_problems
 from sellbird.mailboxes import Inboxes, load_inboxes
 from sellbird.sending_mode import SIGNATURE_HOLD_PREFIX, sync_sending_mode
@@ -753,10 +754,15 @@ class Sender:
         return body.rstrip() + "\n\n" + footer
 
     def _outgoing_body(self, item: dict) -> str:
-        """The exact body that goes out: cold email gets the footer, replies don't."""
-        if item["kind"] == "sequence":
-            return self._with_footer(item["body"])
-        return item["body"]
+        """The exact body that goes out: cold email gets the footer, replies don't.
+        Links to channels.email.track_links domains carry the prospect's ref."""
+        body = self._with_footer(item["body"]) if item["kind"] == "sequence" else item["body"]
+        email = self.config.channels.email
+        domains = getattr(email, "track_links", None) or []
+        if domains:
+            body = tag_links(body, domains, item.get("prospect_id") or "",
+                             getattr(email, "track_param", "ref") or "ref")
+        return body
 
     async def _follow_up_order(self, item: dict, prospect=None) -> str | tuple[str, str] | None:
         """For a follow-up: "wait" until the email before it went out and its

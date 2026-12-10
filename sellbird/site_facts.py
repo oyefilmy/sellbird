@@ -48,6 +48,7 @@ async def site_facts(state, company_id: str) -> list[str]:
     except Exception:
         return []
     current = {r.get("signal_code"): r.get("value_num") for r in rows}
+    text = {r.get("signal_code"): (r.get("value_text") or "") for r in rows}
 
     facts: list[str] = []
     if current.get("NO_SCHEMA_MARKUP") == 1:
@@ -66,4 +67,16 @@ async def site_facts(state, company_id: str) -> list[str]:
         facts.append(
             "  - Their robots.txt blocks AI crawlers, so AI search answers can't "
             "read their site")
+    if current.get("RUNNING_META_ADS") == 1:
+        facts.append(
+            "  - Their homepage carries the Meta pixel, which usually means they run "
+            "Facebook or Instagram ads")
+    if current.get("RUNNING_GOOGLE_ADS") == 1:
+        facts.append(
+            "  - Their homepage carries a Google Ads tag, which usually means they "
+            "run Google ads")
+    if (current.get("SOCIAL_VIDEO") or 0) > 0:
+        facts.append(
+            f"  - Their site links to their own {text.get('SOCIAL_VIDEO') or 'video'} "
+            "channel(s)")
     return [HEADER] + facts if facts else []

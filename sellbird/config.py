@@ -286,6 +286,11 @@ class EmailChannelConfig(BaseModel):
     # Your own phone numbers. On autopilot, an email giving any other number
     # waits in the Outbox (a planted "call this number instead" can't go out).
     phone_numbers: list[str] = []
+    # Your own domains whose links get ?<track_param>=sb-<prospect id> in
+    # every outgoing email, so a signup on your site can be traced back to
+    # the email (see sellbird/link_tracking.py). Empty: links go out as written.
+    track_links: list[str] = []
+    track_param: str = "ref"
     # Kill switch: pause all sending when bounces exceed this fraction of
     # sent mail (measured over the trailing sends). 0 disables the switch.
     max_bounce_rate: float = 0.05
