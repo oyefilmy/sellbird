@@ -1,0 +1,31 @@
+# Adds the always-on heartbeat next to the dashboard, for a server.
+# Use with: docker compose -f docker-compose.yml -f deploy/docker-compose.server.yml up -d
+services:
+  heartbeat:
+    build:
+      context: .
+      args:
+        SELLBIRD_UID: ${SELLBIRD_UID:-1000}
+        SELLBIRD_GID: ${SELLBIRD_GID:-1000}
+    network_mode: host
+    command: ["run"]
+    volumes:
+      - type: bind
+        source: .
+        target: /app
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOME}/.claude
+        target: /home/sellbird/.claude
+        bind:
+          create_host_path: false
+    restart: unless-stopped
+    init: true
+    healthcheck:
+      disable: true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
