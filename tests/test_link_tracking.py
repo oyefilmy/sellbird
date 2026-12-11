@@ -25,3 +25,10 @@ def test_subdomain_and_no_config():
 
 def test_ref_for():
     assert ref_for("a1") == "sb-a1" and ref_for("") == ""
+
+
+def test_digits_inside_links_are_not_phone_numbers():
+    from sellbird.gate import find_phone_numbers
+    body = ("Here's one:\nhttps://assets.oyefilmy.com/videos/1786715666673-atlas.mp4?ref=sb-abc\n"
+            "Or call +1 415 555 0134.")
+    assert find_phone_numbers(body) == ["+1 415 555 0134"]

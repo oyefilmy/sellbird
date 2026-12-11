@@ -461,8 +461,13 @@ def _digits(value: str) -> str:
 def find_phone_numbers(text: str) -> list[str]:
     """Every phone number in ``text``, as written."""
     text = _normalize(text)
+    # Digits inside a link (a video's timestamped file name) aren't a number
+    # to call; the link itself is checked against your domains separately.
+    in_links = [m.span() for m in _SCHEME_URL_RE.finditer(text)]
     found = []
     for m in _PHONE_RE.finditer(text):
+        if any(a <= m.start() < b for a, b in in_links):
+            continue
         raw = m.group(0).strip()
         digits = _digits(raw)
         # A bare run of digits is an order or ID number unless it's phone-long.

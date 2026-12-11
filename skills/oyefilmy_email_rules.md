@@ -11,8 +11,8 @@ holds every email to 220 words and one link.
   audience section that fits them). Name at most two models or features.
 - End with one low-effort question, not a meeting request. Good: "Worth trying
   on your next brief?" or "Want me to send a sample made from one of your products?"
-- At most one link, and only to https://oyefilmy.com (add a path only if it is
-  in this file). Never link anywhere else.
+- At most one link per email: either https://oyefilmy.com or ONE sample video
+  from the list below, written exactly as given. Never link anywhere else.
 - Subject: 2 to 5 words, lower case, about them, not us. No "quick question".
 - Sign with the sender's first name only.
 
@@ -47,9 +47,20 @@ Read the company's location from the facts.
 - **Singapore**: concise and factual. Never mention rupees or GST.
 If you can't tell the country, don't mention pricing or currency at all.
 
+## Sample videos (all made on Oyefilmy, from the oyefilmy.com landing page)
+Say "here's one made entirely on Oyefilmy" and give the link on its own line.
+Pick the one that fits the audience:
+- Brands, fashion, beauty: "GRWM" https://assets.oyefilmy.com/videos/1786715666673-atlas-completed-21d4d4f88e3e470593d7870c52e67e97.mp4
+- Brands, apparel and lifestyle: "Style 101" https://assets.oyefilmy.com/videos/1789559007590-video-atlasvideo926d63977a45491285b09ed78efddd24-1789559006909.mp4
+- Agencies, social content: "Da Trend" https://assets.oyefilmy.com/videos/1790490412375-video-atlasvideo780008279e2b465c9113155ad322d02f-1790490412101.mp4
+- Studios, cinematic: "Dark Fantasy" https://assets.oyefilmy.com/videos/1786715819618-atlas-completed-7bc7b07f6fc847e5a52a912d23ad39c0.mp4
+- Studios, VFX and action: "Flying Car" https://assets.oyefilmy.com/videos/1790144033108-video-atlasvideoc27f3375adb342aca0b7fa5acab11e63-1790144032858.mp4
+- India, festive campaigns: "Garba Raas" https://assets.oyefilmy.com/videos/1790700662075-atlas-completed-f74268fb7265415881dbba7763a6e61e.mp4
+Never describe what happens in a video beyond its title.
+
 ## Follow-ups
 - Follow-up 1 (a few days later): one new useful point for their audience type,
-  2 to 3 sentences, no link.
+  2 to 3 sentences, plus the one sample video that fits them (see above).
 - Follow-up 2: a one-line close: "Should I stop here, or is video something
   you're looking at this quarter?"
 
